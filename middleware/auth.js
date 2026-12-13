@@ -1,22 +1,22 @@
 const { getUser } = require("../services/auth");
 
-async function restrictedToLoggedinUserOnly(req, res, next) {
-    const userUid = req.cookies.uid;
-
-    if (!userUid) return res.redirect("/login");
-
-    const user = getUser(userUid);
-    if (!user) return res.redirect("/login");
-
+function restrictedToLoggedinUserOnly(req, res, next) {
+    const user = getUser(req.cookies.uid);
+    if (!user) {
+        res.clearCookie("uid", cookieOptions());
+        return res.redirect("/login");
+    }
     req.user = user;
     next();
 }
 
-async function checkAuth(req, res, next) {
-    const userUid = req.cookies.uid;
-    const user = getUser(userUid);
-    req.user = user;
+function checkAuth(req, res, next) {
+    req.user = getUser(req.cookies.uid);
     next();
 }
 
-module.exports = { restrictedToLoggedinUserOnly, checkAuth };
+function cookieOptions() {
+    return { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/" };
+}
+
+module.exports = { restrictedToLoggedinUserOnly, checkAuth, cookieOptions };

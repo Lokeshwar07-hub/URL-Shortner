@@ -4,6 +4,6 @@ const { handleuserSignup, handleuserLogin, handleuserLogout } = require("../cont
 
 router.post("/", handleuserSignup);
 router.post("/login", handleuserLogin);
-router.get("/logout", handleuserLogout);
+router.post("/logout", handleuserLogout);
 
 module.exports = router;

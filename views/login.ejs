@@ -92,6 +92,8 @@
         }
 
         button[type="submit"]:hover { background: #4338ca; }
+        button[type="submit"]:disabled { opacity: .7; cursor: wait; }
+        .toggle-password { display: block; margin: -10px 0 18px auto; padding: 4px 0; border: 0; background: none; color: #4f46e5; cursor: pointer; font-size: .82rem; }
 
         .footer-link {
             text-align: center;
@@ -121,10 +123,11 @@
 
         <form action="/user/login" method="POST">
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" placeholder="you@example.com" required />
+            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" maxlength="254" required />
 
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" placeholder="••••••••" required />
+            <input type="password" id="password" name="password" placeholder="Your password" autocomplete="current-password" maxlength="128" required />
+            <button class="toggle-password" type="button" aria-controls="password" aria-pressed="false">Show password</button>
 
             <button type="submit">Login</button>
         </form>
@@ -133,5 +136,20 @@
             Don't have an account? <a href="/signup">Sign up</a>
         </div>
     </div>
+<script>
+    const password = document.getElementById("password");
+    const toggle = document.querySelector(".toggle-password");
+    toggle.addEventListener("click", () => {
+        const visible = password.type === "password";
+        password.type = visible ? "text" : "password";
+        toggle.textContent = visible ? "Hide password" : "Show password";
+        toggle.setAttribute("aria-pressed", String(visible));
+    });
+    document.querySelector("form").addEventListener("submit", (event) => {
+        const button = event.currentTarget.querySelector('[type="submit"]');
+        button.disabled = true;
+        button.textContent = "Signing in…";
+    });
+</script>
 </body>
 </html>

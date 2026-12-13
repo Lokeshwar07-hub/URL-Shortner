@@ -92,6 +92,8 @@
         }
 
         button[type="submit"]:hover { background: #4338ca; }
+        button[type="submit"]:disabled { opacity: .7; cursor: wait; }
+        .toggle-password { display: block; margin: -10px 0 18px auto; padding: 4px 0; border: 0; background: none; color: #4f46e5; cursor: pointer; font-size: .82rem; }
 
         .footer-link {
             text-align: center;
@@ -121,13 +123,14 @@
 
         <form action="/user" method="POST">
             <label for="name">Full Name</label>
-            <input type="text" id="name" name="name" placeholder="John Doe" required />
+            <input type="text" id="name" name="name" placeholder="Your name" autocomplete="name" maxlength="100" required />
 
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" placeholder="you@example.com" required />
+            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" maxlength="254" required />
 
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" placeholder="Min. 6 characters" required />
+            <input type="password" id="password" name="password" placeholder="At least 10 characters" autocomplete="new-password" minlength="10" maxlength="128" required />
+            <button class="toggle-password" type="button" aria-controls="password" aria-pressed="false">Show password</button>
 
             <button type="submit">Create Account</button>
         </form>
@@ -136,5 +139,20 @@
             Already have an account? <a href="/login">Login</a>
         </div>
     </div>
+<script>
+    const password = document.getElementById("password");
+    const toggle = document.querySelector(".toggle-password");
+    toggle.addEventListener("click", () => {
+        const visible = password.type === "password";
+        password.type = visible ? "text" : "password";
+        toggle.textContent = visible ? "Hide password" : "Show password";
+        toggle.setAttribute("aria-pressed", String(visible));
+    });
+    document.querySelector("form").addEventListener("submit", (event) => {
+        const button = event.currentTarget.querySelector('[type="submit"]');
+        button.disabled = true;
+        button.textContent = "Creating account…";
+    });
+</script>
 </body>
 </html>
