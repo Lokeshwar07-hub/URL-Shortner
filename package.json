@@ -5,7 +5,10 @@
   "main": "server.js",
   "scripts": {
     "start": "node --env-file=.env server.js",
-    "dev": "nodemon --exec \"node --env-file=.env\" server.js"
+    "dev": "nodemon --exec \"node --env-file=.env\" server.js",
+    "dev:worker": "npm run build:worker:views && wrangler dev",
+    "build:worker:views": "node scripts/build-worker-views.js",
+    "deploy": "npm run build:worker:views && wrangler deploy"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

@@ -75,3 +75,38 @@ Private URL operations are scoped to the verified session user. Unknown short ID
 
 Vercel uses a stateless function, so the in-memory login limiter is best-effort per warm instance. For stronger abuse protection, configure an edge firewall or move rate-limit state to a shared service. Deployment itself requires your Vercel project and Atlas credentials; they are not included in this repository.
 
+## Cloudflare Workers deployment
+
+The same Express routes, controllers, Mongoose models, and EJS templates run behind the Worker entry point in `worker/index.js`. The Worker uses the `nodejs_compat` runtime and the `cloudflare:node` HTTP adapter. The `build:worker:views` script compiles the existing EJS templates into JavaScript before Worker builds because Workers disallow EJS's runtime `new Function` compilation and do not provide Express a normal project filesystem. Mongoose 9 is compatible with Workers; MongoDB Atlas connections use the MongoDB TCP/TLS driver, not Hyperdrive (Hyperdrive does not support MongoDB). This low traffic setup serializes requests within an isolate and closes the Mongoose connection after each response, so sockets are not reused across Worker invocations. Direct MongoDB connections add a connection handshake per request; a Durable Object can reduce this overhead later if traffic or latency warrants it.
+
+### Local Worker development
+
+Keep using `npm run dev` for the existing Node server on port 8001 and local MongoDB. To exercise the Worker, copy `.dev.vars.example` to `.dev.vars` and set its values to a MongoDB Atlas URI and a random JWT secret. The Atlas cluster must allow Cloudflare Worker connections; set Atlas Network Access accordingly. Then run `npm run dev:worker` and open `http://localhost:8787`.
+
+### Production setup and deploy
+
+In Atlas, create a database user and configure Network Access to accept Cloudflare Worker egress. In Cloudflare, authenticate Wrangler once with `npx wrangler login`. Add the two secrets without putting their values in source control:
+
+```powershell
+npx wrangler secret put MONGODB_URI
+npx wrangler secret put JWT_SECRET
+```
+
+Wrangler prompts for each value. Use an Atlas connection string whose default database is the one you want this application to use. Use a long, random JWT secret (at least 32 characters). Optionally set `PUBLIC_BASE_URL` as a non-secret Worker variable in the Cloudflare dashboard to your canonical HTTPS Worker/custom domain; if omitted, links use the request host. The Worker defaults token lifetime to seven days; `JWT_EXPIRES_IN` can also be configured as a non-secret variable.
+
+Before deploying, build-check the Worker without publishing it:
+
+```powershell
+npx wrangler deploy --dry-run
+```
+
+After the dry run passes and Atlas/Cloudflare secrets are configured, deploy with:
+
+```powershell
+npm run deploy
+```
+
+### Verify the deployed app
+
+Open `/signup`, create an account, log in at `/login`, and confirm the dashboard opens. Shorten a valid `https://` URL, open the generated `/<shortId>` link and confirm it redirects, then open `/url/analytics/<shortId>` to check clicks and visit history. Analytics and link management require the same authenticated session that created the link.
+

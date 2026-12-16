@@ -1,5 +1,4 @@
 const express = require("express");
-const path = require("node:path");
 const cookieParser = require("cookie-parser");
 const { connectToMongoose } = require("./connect");
 const { restrictedToLoggedinUserOnly, checkAuth } = require("./middleware/auth");
@@ -22,9 +21,12 @@ function authRateLimit(req, res, next) {
 
 app.set("trust proxy", 1);
 app.set("view engine", "ejs");
-app.set("views", path.join(__dirname, "views"));
+// Express resolves this relative to the project working directory in Node.
+// Workers override app.render and load these templates from the VIEWS binding.
+app.set("views", "views");
 app.disable("x-powered-by");
 app.use((req, res, next) => {
+    if (process.env.NODE_ENV === "development") console.info(`[express] ${req.method} ${req.originalUrl}: security headers`);
     res.set("X-Content-Type-Options", "nosniff");
     res.set("X-Frame-Options", "DENY");
     res.set("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -33,6 +35,10 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ extended: false, limit: "10kb" }));
 app.use(cookieParser());
+app.use((req, res, next) => {
+    if (process.env.NODE_ENV === "development") console.info(`[express] ${req.method} ${req.originalUrl}: parsed body and cookies`);
+    next();
+});
 async function requireDatabase(req, res, next) {
     const stage = `${req.method} ${req.originalUrl} [database]`;
     try {

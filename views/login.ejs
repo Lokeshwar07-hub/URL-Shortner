@@ -117,8 +117,8 @@
         <h1>Welcome back</h1>
         <p class="subtitle">Login to manage your short links</p>
 
-        <% if (locals.error && error) { %>
-        <div class="error-box">⚠️ <%= error %></div>
+        <% if (locals.error) { %>
+        <div class="error-box">⚠️ <%= locals.error %></div>
         <% } %>
 
         <form action="/user/login" method="POST">

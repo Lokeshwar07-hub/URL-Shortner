@@ -117,8 +117,8 @@
         <h1>Create an account</h1>
         <p class="subtitle">Start shortening your links for free</p>
 
-        <% if (locals.error && error) { %>
-        <div class="error-box">⚠️ <%= error %></div>
+        <% if (locals.error) { %>
+        <div class="error-box">⚠️ <%= locals.error %></div>
         <% } %>
 
         <form action="/user" method="POST">
